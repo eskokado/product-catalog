@@ -79,6 +79,17 @@ class ProductControllerTest {
     }
 
     @Test
+    void shouldApplyDelayBeforeFindingProduct() throws InterruptedException {
+        UUID productId = UUID.randomUUID();
+        ProductDetailOutput output = ProductDetailOutputTestDataBuilder.aProduct()
+                .id(productId)
+                .build();
+        Mockito.when(productQueryService.findById(productId)).thenReturn(output);
+
+        assertThat(controller.findById(productId, 0, 1).getBody()).isSameAs(output);
+    }
+
+    @Test
     void shouldUpdateDelegatingToManagementService() {
         UUID productId = UUID.randomUUID();
         ProductInput input = ProductInput.builder().name("Notebook X11").build();
@@ -112,7 +123,7 @@ class ProductControllerTest {
     }
 
     @Test
-    void shouldFilterDelegatingToQueryService() {
+    void shouldFilterDelegatingToQueryService() throws InterruptedException {
         ProductFilter productFilter = new ProductFilter();
         productFilter.setSize(10);
         productFilter.setPage(0);
@@ -126,7 +137,49 @@ class ProductControllerTest {
                 .build();
         Mockito.when(productQueryService.filter(productFilter)).thenReturn(page);
 
-        assertThat(controller.filter(productFilter)).isSameAs(page);
+        assertThat(controller.filter(productFilter, 0, 0)).isSameAs(page);
+    }
+
+    @Test
+    void shouldFailFilterOnlyForTheConfiguredFirstAttempts() throws InterruptedException {
+        ProductFilter productFilter = new ProductFilter();
+        productFilter.setSize(10);
+        productFilter.setPage(0);
+
+        PageModel<ProductSummaryOutput> page = PageModel.<ProductSummaryOutput>builder()
+                .number(0)
+                .size(10)
+                .totalPages(1)
+                .totalElements(1)
+                .content(List.of(ProductSummaryOutput.builder().name("Notebook").build()))
+                .build();
+        Mockito.when(productQueryService.filter(productFilter)).thenReturn(page);
+
+        assertThatThrownBy(() -> controller.filter(productFilter, 2, 0))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Fake exception");
+        assertThatThrownBy(() -> controller.filter(productFilter, 2, 0))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessage("Fake exception");
+        assertThat(controller.filter(productFilter, 2, 0)).isSameAs(page);
+    }
+
+    @Test
+    void shouldApplyDelayBeforeFilteringProducts() throws InterruptedException {
+        ProductFilter productFilter = new ProductFilter();
+        productFilter.setSize(10);
+        productFilter.setPage(0);
+
+        PageModel<ProductSummaryOutput> page = PageModel.<ProductSummaryOutput>builder()
+                .number(0)
+                .size(10)
+                .totalPages(1)
+                .totalElements(1)
+                .content(List.of(ProductSummaryOutput.builder().name("Notebook").build()))
+                .build();
+        Mockito.when(productQueryService.filter(productFilter)).thenReturn(page);
+
+        assertThat(controller.filter(productFilter, 0, 1)).isSameAs(page);
     }
 
     @Test

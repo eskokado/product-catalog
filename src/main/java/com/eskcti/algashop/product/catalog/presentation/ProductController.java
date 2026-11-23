@@ -38,7 +38,9 @@ public class ProductController {
     private final ProductQueryService productQueryService;
     private final ProductManagementApplicationService productManagementApplicationService;
 
-    private final Map<UUID, AtomicInteger> simulatedFailures = new ConcurrentHashMap<>();
+    private static final String FILTER_SIMULATION_KEY = "products:filter";
+
+    private final Map<Object, AtomicInteger> simulatedFailures = new ConcurrentHashMap<>();
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -76,8 +78,8 @@ public class ProductController {
                 .body(product);
     }
 
-    private boolean shouldSimulateFailure(UUID productId, int failFirstAttempts) {
-        AtomicInteger consecutiveFailures = simulatedFailures.computeIfAbsent(productId, id -> new AtomicInteger());
+    private boolean shouldSimulateFailure(Object key, int failFirstAttempts) {
+        AtomicInteger consecutiveFailures = simulatedFailures.computeIfAbsent(key, ignored -> new AtomicInteger());
 
         if (failFirstAttempts <= 0) {
             consecutiveFailures.set(0);
@@ -116,7 +118,20 @@ public class ProductController {
 
     @GetMapping
     @CanReadProducts
-    public PageModel<ProductSummaryOutput> filter(ProductFilter productFilter) {
+    public PageModel<ProductSummaryOutput> filter(ProductFilter productFilter,
+            @RequestParam(defaultValue = "0") int failFirstAttempts,
+            @RequestParam(defaultValue = "0") long delayMs) throws InterruptedException {
+
+        if (delayMs > 0) {
+            log.warn("Simulating a {}ms delay for product filter {}", delayMs, productFilter);
+            Thread.sleep(delayMs);
+        }
+
+        if (shouldSimulateFailure(FILTER_SIMULATION_KEY, failFirstAttempts)) {
+            log.warn("Simulating a failure for product filter {}", productFilter);
+            throw new RuntimeException("Fake exception");
+        }
+
         return productQueryService.filter(productFilter);
     }
 
