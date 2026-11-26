@@ -37,35 +37,6 @@ public class ProductManagementApplicationService {
         return mapper.convert(product, ProductDetailOutput.class);
     }
 
-    private Product mapToProduct(ProductInput input) {
-        Category category = findCategory(input.getCategoryId());
-        return Product.builder()
-                .name(input.getName())
-                .brand(input.getBrand())
-                .description(input.getDescription())
-                .regularPrice(input.getRegularPrice())
-                .salePrice(input.getSalePrice())
-                .enabled(input.getEnabled())
-                .category(category)
-                .build();
-    }
-
-    private Category findCategory(@NotNull UUID categoryId) {
-        return categoryRepository.findById(categoryId).orElseThrow(()-> new CategoryNotFoundException(categoryId));
-    }
-
-    private void updateProduct(Product product, ProductInput input) {
-        product.setName(input.getName());
-        product.setBrand(input.getBrand());
-        product.setDescription(input.getDescription());
-        product.setEnabled(input.getEnabled());
-        product.changePrice(input.getRegularPrice(), input.getSalePrice());
-    }
-
-    private Product findProduct(UUID productId) {
-        return productRepository.findById(productId).orElseThrow(()-> new ProductNotFoundException(productId));
-    }
-
     @CachePut(cacheNames = "algashop:products:v1", key = "#result.id",
             condition = "#input.enabled == true")
     @CacheEvict(cacheNames = "algashop:products:v1", key = "#productId",
@@ -107,5 +78,34 @@ public class ProductManagementApplicationService {
         Product product = findProduct(productId);
         StockMovement movement = stockService.withdraw(product, quantity);
         stockMovementRepository.save(movement);
+    }
+
+    private Product mapToProduct(ProductInput input) {
+        Category category = findCategory(input.getCategoryId());
+        return Product.builder()
+                .name(input.getName())
+                .brand(input.getBrand())
+                .description(input.getDescription())
+                .regularPrice(input.getRegularPrice())
+                .salePrice(input.getSalePrice())
+                .enabled(input.getEnabled())
+                .category(category)
+                .build();
+    }
+
+    private Category findCategory(@NotNull UUID categoryId) {
+        return categoryRepository.findById(categoryId).orElseThrow(()-> new CategoryNotFoundException(categoryId));
+    }
+
+    private void updateProduct(Product product, ProductInput input) {
+        product.setName(input.getName());
+        product.setBrand(input.getBrand());
+        product.setDescription(input.getDescription());
+        product.setEnabled(input.getEnabled());
+        product.changePrice(input.getRegularPrice(), input.getSalePrice());
+    }
+
+    private Product findProduct(UUID productId) {
+        return productRepository.findById(productId).orElseThrow(()-> new ProductNotFoundException(productId));
     }
 }
