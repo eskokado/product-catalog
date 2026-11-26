@@ -60,6 +60,7 @@ public class ProductImageManagementApplicationService {
         productRepository.save(product);
     }
 
+    @CacheEvict(cacheNames = "algashop:products:v1", key = "#productId")
     public void primary(UUID productId, UUID imageId) {
         Objects.requireNonNull(productId);
         Objects.requireNonNull(imageId);
