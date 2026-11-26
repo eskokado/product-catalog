@@ -115,7 +115,7 @@ class CategoryControllerTest {
     }
 
     @Test
-    void shouldFilterWithCacheableFilterAndReturnResponseWithCacheHeaders() {
+    void shouldFilterWithDefaultFilterAndReturnResponseWithNoCacheHeader() {
         CategoryFilter filter = CategoryFilter.defaultFilter();
 
         PageModel<CategoryDetailOutput> page = PageModel.<CategoryDetailOutput>builder()
@@ -137,7 +137,7 @@ class CategoryControllerTest {
 
         assertThat(response.getStatusCode().value()).isEqualTo(200);
         assertThat(response.getBody()).isSameAs(page);
-        assertThat(response.getHeaders().getCacheControl()).isNotNull();
+        assertThat(response.getHeaders().getCacheControl()).contains("no-cache");
         assertThat(response.getHeaders().getLastModified()).isNotNull();
     }
 }

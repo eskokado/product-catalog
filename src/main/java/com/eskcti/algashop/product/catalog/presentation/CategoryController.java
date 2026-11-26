@@ -15,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.context.request.WebRequest;
 
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 
@@ -45,7 +44,7 @@ public class CategoryController {
 
         PageModel<CategoryDetailOutput> result = categoryQueryService.filter(filter);
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
+                .cacheControl(CacheControl.noCache())
                 .lastModified(lastModified.toInstant())
                 .body(result);
     }
@@ -63,7 +62,7 @@ public class CategoryController {
     public ResponseEntity<CategoryDetailOutput> findById(@PathVariable UUID categoryId) {
         CategoryDetailOutput category = categoryQueryService.findById(categoryId);
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
+                .cacheControl(CacheControl.noCache())
                 .eTag("category:id:" + category.getId() + ":v:" + category.getVersion())
                 .lastModified(category.getUpdatedAt().toInstant())
                 .body(category);
