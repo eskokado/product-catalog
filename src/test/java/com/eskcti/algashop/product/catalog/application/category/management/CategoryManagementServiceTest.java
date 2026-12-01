@@ -1,6 +1,6 @@
 package com.eskcti.algashop.product.catalog.application.category.management;
 
-import com.eskcti.algashop.product.catalog.application.ApplicationMessagePublisher;
+import com.eskcti.algashop.product.catalog.application.LocalEventPublisher;
 import com.eskcti.algashop.product.catalog.application.category.event.CategoryUpdatedEvent;
 import com.eskcti.algashop.product.catalog.domain.model.category.Category;
 import com.eskcti.algashop.product.catalog.domain.model.category.CategoryNotFoundException;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class CategoryManagementServiceTest {
 
     private final CategoryRepository categoryRepository = Mockito.mock(CategoryRepository.class);
-    private final ApplicationMessagePublisher applicationMessagePublisher = Mockito.mock(ApplicationMessagePublisher.class);
+    private final LocalEventPublisher applicationMessagePublisher = Mockito.mock(LocalEventPublisher.class);
     private final CategoryManagementService service = new CategoryManagementService(categoryRepository, applicationMessagePublisher);
 
     @Test

@@ -1,8 +1,7 @@
 package com.eskcti.algashop.product.catalog.application.category.management;
 
-import com.eskcti.algashop.product.catalog.application.ApplicationMessagePublisher;
+import com.eskcti.algashop.product.catalog.application.LocalEventPublisher;
 import com.eskcti.algashop.product.catalog.application.category.event.CategoryUpdatedEvent;
-import com.eskcti.algashop.product.catalog.application.ResourceNotFoundException;
 import com.eskcti.algashop.product.catalog.domain.model.category.Category;
 import com.eskcti.algashop.product.catalog.domain.model.category.CategoryNotFoundException;
 import com.eskcti.algashop.product.catalog.domain.model.category.CategoryRepository;
@@ -20,7 +19,7 @@ import java.util.UUID;
 public class CategoryManagementService {
 
     private final CategoryRepository categoryRepository;
-    private final ApplicationMessagePublisher applicationMessagePublisher;
+    private final LocalEventPublisher applicationMessagePublisher;
 
 
     @CacheEvict(value = "algashop:categories-filter:v1", key = "'default'")

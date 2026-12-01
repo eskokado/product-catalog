@@ -1,5 +1,5 @@
 package com.eskcti.algashop.product.catalog.application;
 
-public interface ApplicationMessagePublisher {
+public interface LocalEventPublisher {
     void send(Object message);
 }
