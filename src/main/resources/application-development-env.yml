@@ -31,6 +31,15 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${shared.params.auth-server-url}
+  kafka:
+    bootstrap-servers: algashop-kafka-1:9090,algashop-kafka-2:9090,algashop-kafka-3:9090 #ponto inicial de conexão (listener interno PLAINTEXT)
+    admin:
+      fail-fast: true # Falha rápida caso não consiga se conectar ao cluster
+      auto-create: true # Permite a criação automática de tópicos caso não existam
+      modify-topic-configs: false # Impede a modificação de configurações de tópicos existentes
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
 
 # logging:
 #   level:
