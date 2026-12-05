@@ -6,7 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.KafkaTemplate;
 
-import com.eskcti.algashop.product.catalog.application.IntegrationEventPublisher;
+import com.eskcti.algashop.product.catalog.application.product.event.ProductIntegrationEventPublisher;
 
 import java.util.Map;
 
@@ -23,12 +23,8 @@ public class KafkaConfig {
 	}
 
 	@Bean
-	public IntegrationEventPublisher integrationEventPublisher(KafkaTemplate<String, Object> kafkaTemplate) {
-		return new IntegrationEventPublisher() {
-			@Override
-			public void send(Object event, String destination) {
-				kafkaTemplate.send(destination, event);
-			}
-		};
+	public ProductIntegrationEventPublisher productIntegrationEventPublisher(
+				KafkaTemplate<String, Object> kafkaTemplate, AlgaShopMessagingKafkaProperties properties) {
+		return event -> kafkaTemplate.send(properties.getProductEventTopicName(), event.getAggregateId(), event);
 	}
 }

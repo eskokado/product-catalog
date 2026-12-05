@@ -40,13 +40,13 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
-
-# logging:
-#   level:
-#     org.mongodb.driver.protocol.command: DEBUG
-#     #    org.mongodb.driver.protocol.query: DEBUG
-#     #    org.mongodb.driver.connection: DEBUG
-#     org.mongodb.driver.cluster: OFF
+      properties:
+        spring.json.type.mapping: "ProductCatalog.ProductDelistedIntegrationEvent:com.eskcti.algashop.product.catalog.application.product.event.ProductDelistedIntegrationEvent,ProductCatalog.ProductListedIntegrationEvent:com.eskcti.algashop.product.catalog.application.product.event.ProductListedIntegrationEvent,ProductCatalog.ProductAddedIntegrationEvent:com.eskcti.algashop.product.catalog.application.product.event.ProductAddedIntegrationEvent"
+logging:
+  level:
+    com.netflix.discovery.DiscoveryClient: OFF
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF
 
 algashop:
   data-load:
@@ -57,6 +57,9 @@ algashop:
   storage:
     s3:
       bucket-name: ${catalog.params.storage.bucket-name}
+  messaging:
+    kafka:
+      product-event-topic-name: product-catalog.product.events
 
 eureka:
   client:
