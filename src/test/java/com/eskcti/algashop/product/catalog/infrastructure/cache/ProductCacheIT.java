@@ -4,6 +4,7 @@ import com.eskcti.algashop.product.catalog.application.category.management.Categ
 import com.eskcti.algashop.product.catalog.application.category.management.CategoryManagementService;
 import com.eskcti.algashop.product.catalog.application.product.management.ProductInput;
 import com.eskcti.algashop.product.catalog.application.product.management.ProductManagementApplicationService;
+import com.eskcti.algashop.product.catalog.application.product.event.ProductIntegrationEventPublisher;
 import com.eskcti.algashop.product.catalog.application.product.query.ProductDetailOutput;
 import com.eskcti.algashop.product.catalog.application.product.query.ProductQueryService;
 import com.eskcti.algashop.product.catalog.domain.model.product.ProductRepository;
@@ -19,6 +20,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.math.BigDecimal;
@@ -47,6 +49,9 @@ class ProductCacheIT {
 
     @MockitoSpyBean
     private ProductRepository productRepository;
+
+    @MockitoBean
+    private ProductIntegrationEventPublisher productIntegrationEventPublisher;
 
     private Cache productsCache;
     private UUID categoryId;

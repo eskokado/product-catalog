@@ -6,6 +6,9 @@ spring:
   data:
     mongodb:
       auto-index-creation: true
+  kafka:
+    admin:
+      auto-create: false
   security:
     oauth2:
       resourceserver:
@@ -21,6 +24,9 @@ logging:
 algashop:
   mapping:
     image-storage-url: http://localhost:4566/algashop-product-image
+  messaging:
+    kafka:
+      product-event-topic-name: product-catalog.product.events
   storage:
     s3:
       bucket-name: algashop-product-image
@@ -32,3 +38,7 @@ algashop:
         collection: categories
       - location: db/testdata/products.json
         collection: products
+
+eureka:
+  client:
+    enabled: false
